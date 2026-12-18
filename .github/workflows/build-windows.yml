@@ -1,0 +1,44 @@
+# 把本文件放到你 Fork 的仓库里：.github/workflows/build-windows.yml
+# 然后到仓库的 Actions 页，选 "Build Windows EXE" -> Run workflow
+# 构建完成后在该次运行页面底部的 Artifacts 下载 simple-live-windows.zip
+# 解压后运行里面的 simple_live_app.exe（不要只拷 exe，dll 和 data 文件夹必须在一起）
+name: Build Windows EXE
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.38.x"
+          cache: true
+
+      - name: Enable Windows desktop
+        run: flutter config --enable-windows-desktop
+
+      - name: Restore packages
+        working-directory: simple_live_app
+        run: flutter pub get
+
+      - name: Build Windows release
+        working-directory: simple_live_app
+        run: flutter build windows --release
+
+      - name: Zip release folder
+        shell: pwsh
+        run: |
+          Compress-Archive -Path simple_live_app/build/windows/x64/runner/Release/* `
+            -DestinationPath simple-live-windows.zip
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: simple-live-windows
+          path: simple-live-windows.zip
