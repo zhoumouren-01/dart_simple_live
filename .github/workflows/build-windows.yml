@@ -29,6 +29,10 @@ jobs:
 
       - name: Build Windows release
         working-directory: simple_live_app
+        env:
+          # flutter_inappwebview_windows 用了已弃用的 <experimental/coroutine>，
+          # 新版 MSVC（VS 18 / 14.52）默认把它当错误（STL1011），用这个宏放行
+          CL: /D_SILENCE_EXPERIMENTAL_COROUTINE_DEPRECATION_WARNINGS
         run: flutter build windows --release
 
       - name: Zip release folder
